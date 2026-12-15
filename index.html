@@ -332,7 +332,7 @@ document.querySelectorAll(".pi").forEach(function(b){b.onclick=function(){locati
 var mv=$("mv");if(mv){var say=function(t){var n=$("nt");if(n)n.textContent=t},tried=0;say("Carregando modelo 3D...");
 setTimeout(function(){if(!customElements.get("model-viewer"))say("A biblioteca 3D não carregou.")},4000);
 mv.addEventListener("error",function(){if(!tried&&/^data:/.test(m.glb||GLB)){tried=1;try{var bin=atob((m.glb||GLB).split(",")[1]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);mv.src=URL.createObjectURL(new Blob([u],{type:"model/gltf-binary"}))}catch(x){}}else say("Erro ao carregar o modelo 3D.")});
-mv.addEventListener("load",function(){say("Toque no botão para ver o prato na sua mesa.")});(function(){var g=m.glb||GLB,ua=navigator.userAgent,b=$("arb");var isA=/Android/i.test(ua)||(/Linux/i.test(ua)&&!/CrOS/i.test(ua)&&navigator.maxTouchPoints>0)||((navigator.userAgentData||{}).platform=="Android");if(!isA||/^(data|blob):/.test(g)||!b)return;if(/; wv\)|Instagram|FBAN|FBAV|WhatsApp|Line\//i.test(ua)){b.onclick=function(){say("Este navegador interno bloqueia a câmera. Toque nos 3 pontinhos e escolha “Abrir no Chrome”.")};return}var abs=new URL(g,location.href).href,a=document.createElement("a");a.className=b.className;a.id="arb";a.innerHTML=b.innerHTML;a.style.cssText="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none";a.href="intent://arvr.google.com/scene-viewer/1.0?file="+encodeURIComponent(abs)+"&mode=ar_preferred&title="+encodeURIComponent(m.n)+"#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=com.google.ar.core")+";end;";b.replaceWith(a);var v=document.createElement("div");v.className="note";v.style.opacity=".6";v.textContent="versão 5 · Android";a.insertAdjacentElement("afterend",v)})();
+mv.addEventListener("load",function(){say("Toque no botão para ver o prato na sua mesa.")});(function(){var g=m.glb||GLB,ua=navigator.userAgent,b=$("arb");var isA=/Android/i.test(ua)||(/Linux/i.test(ua)&&!/CrOS/i.test(ua)&&navigator.maxTouchPoints>0)||((navigator.userAgentData||{}).platform=="Android");if(!isA||/^(data|blob):/.test(g)||!b)return;if(/; wv\)|Instagram|FBAN|FBAV|WhatsApp|Line\//i.test(ua)){b.onclick=function(){say("Este navegador interno bloqueia a câmera. Toque nos 3 pontinhos e escolha “Abrir no Chrome”.")};return}var abs=new URL(g,location.href).href,a=document.createElement("a");a.className=b.className;a.id="arb";a.innerHTML=b.innerHTML;a.style.cssText="display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none";a.href="intent://arvr.google.com/scene-viewer/1.0?file="+encodeURIComponent(abs)+"&mode=ar_preferred&title="+encodeURIComponent(m.n)+"#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=com.google.ar.core")+";end;";b.replaceWith(a);var cb=document.createElement("button");cb.type="button";cb.className="cta alt";cb.style.marginTop="8px";cb.textContent="Modo câmera (qualquer celular)";cb.onclick=function(){window.openCam(abs,m.n)};a.insertAdjacentElement("afterend",cb);var useCam=function(){a.onclick=function(e){e.preventDefault();window.openCam(abs,m.n)}};if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported("immersive-ar").then(function(ok){if(!ok)useCam()}).catch(useCam)}else useCam();var v=document.createElement("div");v.className="note";v.style.opacity=".6";v.textContent="versão 6 · Android";cb.insertAdjacentElement("afterend",v)})();
 $("arb").onclick=function(){if(mv.canActivateAR)mv.activateAR();else say("Abra no celular para ver o prato na mesa.")}}};
 function theme(k){var a=TH[k],s=document.documentElement.style;s.setProperty("--bg",a[1]);s.setProperty("--ink",a[2]);s.setProperty("--ln",a[2]);s.setProperty("--ac",a[3]);s.setProperty("--pn",a[4]);s.setProperty("--mu",a[5]);s.setProperty("--on",a[6]);document.documentElement.dataset.th=k;$("rn").textContent=a[0];var ii=$("in");if(ii)window.splitIn(a[0]);fitAll();document.querySelectorAll(".th button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t==k)})}
 var hd=document.querySelector("header");
@@ -621,4 +621,30 @@ $("pn").addEventListener("click",function(e){var t=e.target.closest("button");if
 $("pn").addEventListener("change",function(e){var t=e.target;if(t.id=="ct")$("nc").style.display=t.value=="__new"?"block":"none";else if(t.id=="ft")onPhoto(t.files[0]);else if(t.id=="fa")onAR(t.files[0]);else if(t.id=="lim"){var v=parseInt(t.value,10);if(v>0)LIM=v}});
 $("pn").onchange=function(e){var t=e.target,d=t.dataset;if(d.b){if(t.value)BD[d.b]=t.value;else delete BD[d.b]}else if(d.p){var m=g2(d.p),v=parseFloat(String(t.value).replace(",","."));if(v>=0)m.p=Math.round(v*100)/100;else t.value=m.p}else return;window.draw()};
 })();
+</script>
+<style>
+#camv{position:fixed;inset:0;z-index:9999;background:#000;display:none}
+#camv.on{display:block}
+#camv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#camv model-viewer{position:absolute;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent}
+#camv .cx{position:absolute;top:14px;right:14px;z-index:2;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:999px;padding:10px 16px;font:600 15px system-ui}
+#camv .ch{position:absolute;left:12px;right:12px;bottom:18px;z-index:2;text-align:center;color:#fff;font:500 14px system-ui;background:rgba(0,0,0,.5);padding:10px;border-radius:12px}
+</style>
+<div id="camv"><video playsinline muted autoplay></video><button class="cx" type="button">Fechar</button><div class="ch">Aponte para a mesa. Arraste com 1 dedo para girar, 2 dedos para mover e pinça para ajustar o tamanho.</div></div>
+<script>
+window.openCam=function(src,name){
+  var w=document.getElementById("camv"),v=w.querySelector("video"),st=null;
+  var old=w.querySelector("model-viewer");if(old)old.remove();
+  var mv=document.createElement("model-viewer");
+  mv.setAttribute("src",src);mv.setAttribute("alt",name+" em 3D");mv.setAttribute("camera-controls","");
+  mv.setAttribute("shadow-intensity","1");mv.setAttribute("exposure","1.1");mv.setAttribute("camera-orbit","0deg 55deg auto");
+  mv.setAttribute("interaction-prompt","none");
+  w.insertBefore(mv,w.querySelector(".cx"));
+  w.classList.add("on");
+  function close(){w.classList.remove("on");if(st)st.getTracks().forEach(function(k){k.stop()});v.srcObject=null;mv.remove()}
+  w.querySelector(".cx").onclick=close;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){w.querySelector(".ch").textContent="Este navegador não permite usar a câmera. Abra no Chrome.";return}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false}).then(function(s){st=s;v.srcObject=s;v.play().catch(function(){})})
+  .catch(function(){w.querySelector(".ch").textContent="Sem acesso à câmera. Permita a câmera para este site nas configurações do navegador e tente de novo."});
+};
 </script>
